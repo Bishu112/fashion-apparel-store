@@ -3,7 +3,7 @@
 -- Import it into the empty database assigned by your hosting provider.
 
 SET FOREIGN_KEY_CHECKS=0;
-DROP TABLE IF EXISTS contact_messages, product_images, reviews, transactions, order_status_history, product_views, order_items, vendor_profiles, orders, products, categories, users;
+DROP TABLE IF EXISTS newsletter_subscribers, contact_messages, product_images, reviews, transactions, order_status_history, product_views, order_items, vendor_profiles, orders, products, categories, users;
 SET FOREIGN_KEY_CHECKS=1;
 
 -- ---------------------------------------------------------------- CREATE TABLES
@@ -148,6 +148,12 @@ CREATE TABLE contact_messages (
   subject VARCHAR(180) NOT NULL,
   message TEXT NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE newsletter_subscribers (
+  subscriber_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  subscribed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------- ALTER STATEMENTS (presentation slide 13)

@@ -90,6 +90,10 @@ if ($pdo !== null) {
         if ((int)$hasContact === 0) {
             $pdo->exec("CREATE TABLE contact_messages (message_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, full_name VARCHAR(120) NOT NULL, email VARCHAR(190) NOT NULL, subject VARCHAR(180) NOT NULL, message TEXT NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB");
         }
+        $hasNewsletter = $pdo->query("SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='newsletter_subscribers'")->fetchColumn();
+        if ((int)$hasNewsletter === 0) {
+            $pdo->exec("CREATE TABLE newsletter_subscribers (subscriber_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, email VARCHAR(190) NOT NULL UNIQUE, subscribed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB");
+        }
         $hasReset = $pdo->query("SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='password_resets'")->fetchColumn();
         if ((int)$hasReset === 0) {
             $pdo->exec("CREATE TABLE password_resets (reset_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, email VARCHAR(190) NOT NULL, token_hash CHAR(64) NOT NULL, expires_at DATETIME NOT NULL, used_at DATETIME NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_password_resets_email (email), INDEX idx_password_resets_token (token_hash)) ENGINE=InnoDB");

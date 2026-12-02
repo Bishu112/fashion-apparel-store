@@ -102,7 +102,7 @@ if ($user && $showAccount) {
   <link rel="stylesheet" href="<?=e(app_url('assets/css/style.css'))?>?v=20261202-heritage-fixes-1">
   <link rel="stylesheet" href="<?=e(app_url('assets/css/enhance.css'))?>?v=<?=(int)@filemtime(APP_ROOT . '/assets/css/enhance.css')?>">
 <?php if (($pageClass ?? '') === 'home-page'): ?>
-  <link rel="stylesheet" href="<?=e(app_url('assets/css/home.css'))?>?v=20261202-home-2">
+  <link rel="stylesheet" href="<?=e(app_url('assets/css/home.css'))?>?v=20261202-home-3">
 <?php endif; ?>
 <?php if (($pageClass ?? '') === 'admin-dashboard-page'): ?>
   <link rel="stylesheet" href="<?=e(app_url('assets/css/admin.css'))?>?v=<?=(int)@filemtime(APP_ROOT . '/assets/css/admin.css')?>">

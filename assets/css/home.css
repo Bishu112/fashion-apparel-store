@@ -60,6 +60,8 @@ body.home-page .sv-tag { position: absolute; top: 8px; left: 8px; z-index: 1; pa
 body.home-page .sv-badge-green { background: var(--ok); }
 body.home-page .sv-badge-muted { background: var(--muted); }
 body.home-page .sv-card-title { padding: 0 2px; font-size: 13px; font-weight: 700; line-height: 1.35; color: var(--ink); }
+body.home-page .sv-card-category { padding: 0 2px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+body.home-page .sv-card-desc { padding: 0 2px; font-size: 11.5px; line-height: 1.4; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 body.home-page .sv-rating { display: flex; align-items: center; gap: 5px; padding: 0 2px; font-size: 11px; color: var(--muted); }
 body.home-page .sv-stars { --pct: calc(var(--r) / 5 * 100%); display: inline-block; font-size: 12px; letter-spacing: 1px; line-height: 1; background: linear-gradient(90deg, var(--sv-star) var(--pct), #ddd5cf var(--pct)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
 body.home-page .sv-rating .sv-sr { position: absolute; }
@@ -71,6 +73,8 @@ body.home-page .sv-add-btn svg { width: 15px; height: 15px; fill: none; stroke: 
 body.home-page .sv-unavailable { margin: 10px 0 0; min-height: 40px; display: grid; place-items: center; border-radius: 6px; background: var(--surface-soft); color: var(--muted); font-size: 12px; }
 body.home-page .sv-card-compact { padding: 8px; }
 body.home-page .sv-card-compact .sv-card-title { font-size: 12.5px; }
+body.home-page .sv-card-compact .sv-card-category { font-size: 9.5px; }
+body.home-page .sv-card-compact .sv-card-desc { font-size: 10.5px; }
 
 /* ---------- Promo banners ---------- */
 body.home-page .sv-promos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: clamp(30px, 4vw, 48px); }

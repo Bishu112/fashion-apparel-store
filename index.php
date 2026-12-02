@@ -1,29 +1,18 @@
 <?php
 require_once __DIR__.'/includes/bootstrap.php';
 
-/* ---- Newsletter sign-up (stored in data/newsletter.json, which is not web-accessible) ---- */
+/* ---- Newsletter sign-up (stored in the newsletter_subscribers SQL table) ---- */
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'newsletter') {
     check_csrf();
     $email = trim((string)($_POST['email'] ?? ''));
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 160) {
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
         $_SESSION['newsletter_msg'] = ['error', 'Please enter a valid email address.'];
     } else {
-        $file = __DIR__.'/data/newsletter.json';
-        $fh = @fopen($file, 'c+');
-        if ($fh && flock($fh, LOCK_EX)) {
-            $list = json_decode((string)stream_get_contents($fh), true);
-            if (!is_array($list)) $list = [];
-            $known = array_map(static fn($row) => strtolower((string)($row['email'] ?? '')), $list);
-            if (!in_array(strtolower($email), $known, true)) {
-                $list[] = ['email' => $email, 'subscribed_at' => date('c')];
-                ftruncate($fh, 0);
-                rewind($fh);
-                fwrite($fh, json_encode($list, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-            }
-            flock($fh, LOCK_UN);
-            fclose($fh);
+        try {
+            $st = $pdo->prepare('INSERT IGNORE INTO newsletter_subscribers(email) VALUES(?)');
+            $st->execute([$email]);
             $_SESSION['newsletter_msg'] = ['ok', 'Thank you! You are on the list for deals and new arrivals.'];
-        } else {
+        } catch (Throwable $e) {
             $_SESSION['newsletter_msg'] = ['error', 'We could not save your sign-up right now. Please try again later.'];
         }
     }
@@ -37,7 +26,7 @@ unset($_SESSION['newsletter_msg']);
 $sort = $_GET['sort'] ?? 'popular';
 if (!in_array($sort, ['popular','recent','viewed','purchased','recommended'], true)) $sort = 'popular';
 $order = match($sort) { 'recent'=>'p.created_at DESC', 'viewed'=>'p.views DESC', 'purchased'=>'purchased DESC', 'recommended'=>'rating DESC, (p.stock > 0) DESC, purchased DESC, p.views DESC', default=>'(purchased * 2 + p.views) DESC, p.created_at DESC' };
-$select = "SELECT p.product_id,p.title,p.price,p.stock,p.image_url,p.sizes,p.colours,c.name category,COALESCE((SELECT SUM(oi.quantity) FROM order_items oi JOIN orders o ON o.order_id=oi.order_id WHERE oi.product_id=p.product_id AND o.status<>'discarded'),0) purchased,COALESCE((SELECT AVG(r.rating) FROM reviews r WHERE r.product_id=p.product_id),0) rating,(SELECT COUNT(*) FROM reviews r WHERE r.product_id=p.product_id) review_count FROM products p JOIN categories c ON c.category_id=p.category_id WHERE p.status='active'";
+$select = "SELECT p.product_id,p.title,p.description,p.price,p.stock,p.image_url,p.sizes,p.colours,c.name category,COALESCE((SELECT SUM(oi.quantity) FROM order_items oi JOIN orders o ON o.order_id=oi.order_id WHERE oi.product_id=p.product_id AND o.status<>'discarded'),0) purchased,COALESCE((SELECT AVG(r.rating) FROM reviews r WHERE r.product_id=p.product_id),0) rating,(SELECT COUNT(*) FROM reviews r WHERE r.product_id=p.product_id) review_count FROM products p JOIN categories c ON c.category_id=p.category_id WHERE p.status='active'";
 $featured = $pdo->query("$select ORDER BY $order LIMIT 5")->fetchAll();
 $arrivals = $pdo->query("$select ORDER BY p.created_at DESC, p.product_id DESC LIMIT 6")->fetchAll();
 $productTotal = (int)$pdo->query("SELECT COUNT(*) FROM products WHERE status='active'")->fetchColumn();
@@ -120,12 +109,15 @@ $returnTo = 'index.php'.($sort !== 'popular' ? '?sort='.rawurlencode($sort) : ''
     <?php foreach ($featured as $n => $p):
       $sizes = array_values(array_filter(array_map('trim', explode(',', (string)($p['sizes'] ?? 'S,M,L,XL')))));
       $colours = array_values(array_filter(array_map('trim', explode(',', (string)($p['colours'] ?? 'Natural,Olive,Black')))));
+      $desc = trim((string)($p['description'] ?? ''));
       $badge = (int)$p['stock'] < 1 ? ['Sold out','sv-badge-muted'] : (((float)$p['purchased'] > 0 && $n < 2) ? ['Best Seller','sv-badge-red'] : ((int)$p['stock'] <= 5 ? ['Only '.(int)$p['stock'].' left','sv-badge-red'] : null));
     ?>
     <article class="sv-card">
       <a class="sv-card-link" href="<?= e(app_url('product.php?id='.(int)$p['product_id'])) ?>">
         <span class="sv-card-img"><?php if ($badge): ?><span class="sv-tag <?= $badge[1] ?>"><?= e($badge[0]) ?></span><?php endif; ?><img src="<?= e(asset_url(product_image_url($p))) ?>" alt="<?= e($p['title']) ?>" loading="lazy"></span>
+        <span class="sv-card-category"><?= e($p['category']) ?></span>
         <span class="sv-card-title"><?= e($p['title']) ?></span>
+        <?php if ($desc !== ''): ?><span class="sv-card-desc"><?= e($desc) ?></span><?php endif; ?>
         <?= sv_stars((float)$p['rating'], (int)$p['review_count']) ?>
         <span class="sv-price"><?= e(sv_price($p['price'])) ?></span>
       </a>
@@ -163,10 +155,12 @@ $returnTo = 'index.php'.($sort !== 'popular' ? '?sort='.rawurlencode($sort) : ''
     <a class="sv-view-all" href="<?= e(app_url('shop.php?sort=new')) ?>">View All <span aria-hidden="true">→</span></a>
   </div>
   <div class="sv-grid sv-grid-6">
-    <?php foreach ($arrivals as $p): ?>
+    <?php foreach ($arrivals as $p): $arrDesc = trim((string)($p['description'] ?? '')); ?>
     <a class="sv-card sv-card-compact sv-card-link" href="<?= e(app_url('product.php?id='.(int)$p['product_id'])) ?>">
       <span class="sv-card-img"><span class="sv-tag sv-badge-green">New</span><img src="<?= e(asset_url(product_image_url($p))) ?>" alt="<?= e($p['title']) ?>" loading="lazy"></span>
+      <span class="sv-card-category"><?= e($p['category']) ?></span>
       <span class="sv-card-title"><?= e($p['title']) ?></span>
+      <?php if ($arrDesc !== ''): ?><span class="sv-card-desc"><?= e($arrDesc) ?></span><?php endif; ?>
       <?= sv_stars((float)$p['rating'], (int)$p['review_count']) ?>
       <span class="sv-price"><?= e(sv_price($p['price'])) ?></span>
     </a>
