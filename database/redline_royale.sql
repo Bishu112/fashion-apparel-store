@@ -216,16 +216,16 @@ INSERT INTO vendor_profiles(user_id,business_name,owner_name,phone,address) VALU
 (1,'Redline Royale Demo','Redline Demo Vendor','9800000000','Kathmandu, Nepal');
 INSERT INTO categories(name) VALUES ('Kurtas'),('Shirts'),('Jackets'),('Waistcoats'),('Accessories'),('Shoes');
 INSERT INTO products(vendor_id,category_id,title,description,price,stock,image_url,status,views) VALUES
-(1,1,'Heritage Cotton Kurta','A breathable cotton kurta with a clean, classic cut.',3200,12,'images/products/kurta.png','active',44),
-(1,3,'Wool Blend Heritage Jacket','A structured everyday jacket from a local maker.',7800,5,'images/products/heritage-jacket.png','active',31),
-(1,2,'Linen Summer Shirt','A lightweight linen shirt for warm days, with a relaxed fit.',2800,15,'images/products/linen-shirt.png','active',22),
-(1,4,'Embroidered Waistcoat','A structured waistcoat with traditional embroidery detail.',4500,8,'images/products/waistcoat.png','active',15),
-(1,5,'Dhaka Topi','A traditional Nepali woven cap in colourful Dhaka pattern.',1200,25,'images/products/dhaka-topi.png','active',28),
-(1,2,'Nepali Dhaka Shirt','A shirt crafted from authentic Nepali Dhaka fabric.',3500,10,'images/products/nepali-dhaka-shirt.png','active',19),
-(1,3,'Silk Blend Blazer','A refined silk-blend blazer for formal occasions.',9500,4,'images/products/silk-blazer.png','active',7),
-(1,5,'Handcrafted Leather Belt','A hand-stitched leather belt with brass buckle.',1800,15,'images/products/belt.png','active',10),
-(1,6,'Leather Oxford Shoes','Handcrafted brown leather Oxford shoes with a classic silhouette.',6800,6,'images/products/leather-shoes.png','active',16),
-(1,6,'Canvas Sneakers','Comfortable everyday canvas sneakers in a clean, minimal style.',3200,14,'images/products/sneakers.png','active',24);
+(1,1,'Heritage Cotton Kurta','A breathable cotton kurta with a clean, classic cut.',2200,12,'images/products/kurta.png','active',44),
+(1,3,'Wool Blend Heritage Jacket','A structured everyday jacket from a local maker.',3500,5,'images/products/heritage-jacket.png','active',31),
+(1,2,'Linen Summer Shirt','A lightweight linen shirt for warm days, with a relaxed fit.',1800,15,'images/products/linen-shirt.png','active',22),
+(1,4,'Embroidered Waistcoat','A structured waistcoat with traditional embroidery detail.',2800,8,'images/products/waistcoat.png','active',15),
+(1,5,'Dhaka Topi','A traditional Nepali woven cap in colourful Dhaka pattern.',750,25,'images/products/dhaka-topi.png','active',28),
+(1,2,'Nepali Dhaka Shirt','A shirt crafted from authentic Nepali Dhaka fabric.',2400,10,'images/products/nepali-dhaka-shirt.png','active',19),
+(1,3,'Silk Blend Blazer','A refined silk-blend blazer for formal occasions.',5500,4,'images/products/silk-blazer.png','active',7),
+(1,5,'Handcrafted Leather Belt','A hand-stitched leather belt with brass buckle.',950,15,'images/products/belt.png','active',10),
+(1,6,'Leather Oxford Shoes','Handcrafted brown leather Oxford shoes with a classic silhouette.',4200,6,'images/products/leather-shoes.png','active',16),
+(1,6,'Canvas Sneakers','Comfortable everyday canvas sneakers in a clean, minimal style.',1900,14,'images/products/sneakers.png','active',24);
 
 -- Primary image for each product (supports the optional multi-image gallery).
 INSERT INTO product_images (product_id, image_path, is_primary, sort_order)
